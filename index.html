@@ -24,7 +24,20 @@ button{border:0;min-height:44px;border-radius:999px;padding:0 16px;display:inlin
 <section class="panel" id="settings"><div class="panel-head"><h2>AI settings</h2><span class="ms" style="color:var(--primary)">auto_awesome</span></div><div class="settings"><div class="field"><label for="key">Google Gemini API key</label><div class="api-row"><input id="key" type="password" placeholder="Paste your API key" autocomplete="off"><button class="icon-btn" id="reveal" aria-label="Show API key"><span class="ms">visibility</span></button></div><div class="helper">Kept only in this browser tab's session. Never committed to GitHub. A server-side proxy is required before public deployment.</div></div><div class="field"><label for="model">Gemini model</label><input id="model" value="gemini-2.5-flash" spellcheck="false"></div><div class="api-state" id="api-state"><span class="ms">info</span>Fallback engine is ready.</div><div class="divider"></div><button class="filled" id="apply"><span class="ms">check</span> Apply AI settings</button></div></section></aside></section>
 <footer class="footer">Chess by Phong VN · Standard chess rules · Gemini AI with local engine fallback</footer></main><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+let Chess;
+try {
+  ({ Chess } = await import("https://esm.sh/chess.js@1.4.0?bundle"));
+} catch (primaryError) {
+  try {
+    ({ Chess } = await import("https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm"));
+  } catch (fallbackError) {
+    const board = document.getElementById("board");
+    board.style.display = "block";
+    board.innerHTML = '<div style="padding:24px;color:#ffb4ab;font:500 14px/1.6 Google Sans Flex,Arial,sans-serif">Không tải được thư viện luật cờ vua (chess.js).<br>Hãy kiểm tra kết nối Internet hoặc thử tải lại trang.<br><small>' + String(fallbackError?.message || primaryError?.message || "Module load failed") + '</small></div>';
+    document.getElementById("board-hint").textContent = "Chess engine failed to load.";
+    throw fallbackError;
+  }
+}
 const $=id=>document.getElementById(id),files="abcdefgh",glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 let game=new Chess(),selected=null,targets=[],flipped=false,thinking=false,resigned=false,generation=0,last=null,explanation="Gemini's strategic explanation will appear here after its move.",key=sessionStorage.getItem("chess-key")||"",model=sessionStorage.getItem("chess-model")||"gemini-2.5-flash",toastTimer;
 $("key").value=key;$("model").value=model;
